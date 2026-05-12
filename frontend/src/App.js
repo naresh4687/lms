@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { Toaster } from 'react-hot-toast';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import LoginPage   from './components/auth/LoginPage';
+import YearSelect  from './components/auth/YearSelect';
+import Sidebar     from './components/layout/Sidebar';
+import CoursesModule    from './components/modules/CoursesModule';
+import AssignmentsModule from './components/modules/AssignmentsModule';
+import AssessmentModule  from './components/modules/AssessmentModule';
+import TimetableModule   from './components/modules/TimetableModule';
+import CalendarModule    from './components/modules/CalendarModule';
+import ResultsModule     from './components/modules/ResultsModule';
+import ReportsModule     from './components/modules/ReportsModule';
+import MessagesModule    from './components/modules/MessagesModule';
+
+function Shell() {
+  const { user, loading } = useAuth();
+  const [year,   setYear]   = useState(null);
+  const [module, setModule] = useState('courses');
+
+  if (loading) return (
+    <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'var(--bg)' }}>
+      <div className="spinner"/>
+    </div>
+  );
+
+  if (!user)  return <LoginPage />;
+  if (!year)  return <YearSelect onSelect={y => { setYear(y); setModule('courses'); }} />;
+
+  const MODULE_MAP = {
+    courses:     <CoursesModule     year={year} />,
+    assignments: <AssignmentsModule year={year} />,
+    assessment:  <AssessmentModule  year={year} />,
+    timetable:   <TimetableModule   year={year} />,
+    calendar:    <CalendarModule    year={year} />,
+    results:     <ResultsModule     year={year} />,
+    reports:     <ReportsModule     year={year} />,
+    messages:    <MessagesModule />,
+  };
+
+  return (
+    <div className="app-shell">
+      <Sidebar
+        active={module}
+        onNav={setModule}
+        year={year}
+        onBack={() => setYear(null)}
+      />
+      <div className="main-area">
+        <div className="page-body">
+          <div className="page-inner fade-in" key={module}>
+            {MODULE_MAP[module] || <CoursesModule year={year} />}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Shell />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: { fontFamily:'DM Sans,sans-serif', fontSize:13.5, borderRadius:12, boxShadow:'0 4px 20px rgba(0,0,0,0.12)' },
+          success: { iconTheme: { primary:'#4ADE80', secondary:'white' } },
+          error:   { iconTheme: { primary:'#FB7185', secondary:'white' } },
+        }}
+      />
+    </AuthProvider>
+  );
+}

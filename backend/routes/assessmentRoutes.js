@@ -1,0 +1,13 @@
+const r = require('express').Router();
+const c = require('../controllers/assessmentController');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const { upload } = require('../middleware/uploadMiddleware');
+const fac = [protect, authorize('faculty','admin')];
+const stu = [protect, authorize('student')];
+r.post('/bulk-preview', ...fac, upload.single('mcqFile'), c.bulkPreview);
+r.route('/').get(...fac, c.getAssessments).post(...fac, c.createAssessment);
+r.route('/:id').get(protect, c.getAssessment).put(...fac, c.updateAssessment).delete(...fac, c.deleteAssessment);
+r.post('/:id/verify-passkey', protect, c.verifyPassKey);
+r.post('/:id/submit', ...stu, c.submitAssessment);
+r.get('/:id/attempts', ...fac, c.getAttempts);
+module.exports = r;

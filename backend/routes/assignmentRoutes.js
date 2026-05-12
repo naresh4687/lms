@@ -1,0 +1,12 @@
+const r = require('express').Router();
+const c = require('../controllers/assignmentController');
+const { protect, authorize } = require('../middleware/authMiddleware');
+const { uploadSingle } = require('../middleware/uploadMiddleware');
+const fac = [protect, authorize('faculty','admin')];
+const stu = [protect, authorize('student')];
+r.get('/student/my', ...stu, c.getStudentAssignments);
+r.route('/').get(...fac, c.getAssignments).post(...fac, uploadSingle('questionFile'), c.createAssignment);
+r.route('/:id').get(protect, c.getAssignment).put(...fac, c.updateAssignment).delete(...fac, c.deleteAssignment);
+r.post('/:id/submit', ...stu, uploadSingle('file'), c.submitAssignment);
+r.put('/:id/grade/:studentId', ...fac, c.gradeSubmission);
+module.exports = r;
