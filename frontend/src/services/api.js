@@ -60,6 +60,7 @@ export const courseAPI = {
   uploadLessonFile: (id,lid,f) => api.post(`/courses/${id}/lessons/${lid}/files`, f),
   addLessonLink: (id,lid,d) => api.post(`/courses/${id}/lessons/${lid}/links`, d),
   deleteLessonMaterial: (id,lid,mid) => api.delete(`/courses/${id}/lessons/${lid}/materials/${mid}`),
+  trackDownload: (id, mid, lid) => api.patch(lid ? `/courses/${id}/lessons/${lid}/materials/${mid}/download` : `/courses/${id}/materials/${mid}/download`),
 };
 
 // Assignments

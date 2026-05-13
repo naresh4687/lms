@@ -2,7 +2,16 @@
   "name": "lms-frontend",
   "version": "1.0.0",
   "private": true,
+  "main": "public/electron.js",
   "dependencies": {
+    "@capacitor/android": "^8.3.3",
+    "@capacitor/camera": "^8.2.0",
+    "@capacitor/core": "^8.3.3",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/ios": "^8.3.3",
+    "@capacitor/local-notifications": "^8.1.0",
+    "@capacitor/network": "^8.0.1",
+    "@capacitor/push-notifications": "^8.0.4",
     "axios": "^1.6.2",
     "framer-motion": "^12.38.0",
     "jspdf": "^4.2.1",
@@ -17,7 +26,32 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "dev": "react-scripts start",
+    "build": "react-scripts build",
+    "electron:dev": "concurrently \"cross-env BROWSER=none npm start\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron:build": "react-scripts build && electron-builder",
+    "mobile:sync": "react-scripts build && npx cap sync"
+  },
+  "build": {
+    "appId": "com.edulms.app",
+    "productName": "EduLMS",
+    "files": [
+      "build/**/*",
+      "public/electron.js",
+      "public/preload.js"
+    ],
+    "directories": {
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
   },
   "proxy": "http://localhost:5000",
   "browserslist": {
@@ -29,5 +63,13 @@
     "development": [
       "last 1 chrome version"
     ]
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.3",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^42.0.1",
+    "electron-builder": "^26.8.1",
+    "wait-on": "^9.0.10"
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EduLMS</string>
+    <string name="title_activity_main">EduLMS</string>
+    <string name="package_name">com.edulms.app</string>
+    <string name="custom_url_scheme">com.edulms.app</string>
+</resources>

@@ -10,6 +10,7 @@ const materialSchema = new mongoose.Schema({
   size:       Number,
   uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   uploadedAt: { type: Date, default: Date.now },
+  downloads:  { type: Number, default: 0 },
   
   // Legacy support
   name:       { type: String }

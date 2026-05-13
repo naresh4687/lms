@@ -15,5 +15,7 @@ r.route('/:id/lessons/:lessonId').put(...fac, c.updateLesson).delete(...fac, c.d
 r.post('/:id/lessons/:lessonId/files', ...fac, uploadSingle('file'), c.uploadLessonFile);
 r.post('/:id/lessons/:lessonId/links', ...fac, c.addLessonLink);
 r.delete('/:id/lessons/:lessonId/materials/:materialId', ...fac, c.deleteLessonMaterial);
+r.patch('/:id/materials/:materialId/download', protect, c.trackDownload);
+r.patch('/:id/lessons/:lessonId/materials/:materialId/download', protect, c.trackDownload);
 
 module.exports = r;

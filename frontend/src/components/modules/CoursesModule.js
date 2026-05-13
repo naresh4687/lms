@@ -288,8 +288,8 @@ export default function CoursesModule({ year }) {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div style={{ position: 'relative' }}>
-            <div style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--light)' }}>
+          <div className="premium-search-wrapper">
+            <div className="premium-search-icon">
               <Icon name="search" size={16}/>
             </div>
             <input 
@@ -297,9 +297,13 @@ export default function CoursesModule({ year }) {
               placeholder="Search courses..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-input"
-              style={{ paddingLeft: 40, width: 240, borderRadius: 12 }}
+              className="premium-search-input"
             />
+            {searchQuery && (
+              <button className="premium-search-clear" onClick={() => setSearchQuery('')}>
+                <Icon name="x" size={14}/>
+              </button>
+            )}
           </div>
           <Btn icon="plus" onClick={openCreate} className="premium-btn-primary">
             Create Course

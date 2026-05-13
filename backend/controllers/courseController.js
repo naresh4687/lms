@@ -72,8 +72,8 @@ exports.uploadFile = async (req, res) => {
     const { name, url, publicId, mimetype, size } = req.uploadedFile;
     let fileType = 'other';
     if (mimetype?.includes('pdf')) fileType = 'pdf';
-    else if (mimetype?.includes('powerpoint') || mimetype?.includes('presentation')) fileType = 'ppt';
-    else if (mimetype?.includes('word')) fileType = 'doc';
+    else if (mimetype?.includes('powerpoint') || mimetype?.includes('presentation') || name?.toLowerCase().endsWith('.pptx') || name?.toLowerCase().endsWith('.ppt')) fileType = 'ppt';
+    else if (mimetype?.includes('word') || mimetype?.includes('officedocument.word') || name?.toLowerCase().endsWith('.docx') || name?.toLowerCase().endsWith('.doc')) fileType = 'doc';
     else if (mimetype?.includes('video')) fileType = 'video';
     
     const newMaterial = { 
@@ -243,5 +243,29 @@ exports.deleteLessonMaterial = async (req, res) => {
     
     await course.save();
     res.json({ success: true, course: mapLegacyFiles(course) });
+  } catch(e) { res.status(500).json({ success: false, message: e.message }); }
+};
+
+exports.trackDownload = async (req, res) => {
+  try {
+    const course = await Course.findById(req.params.id);
+    if (!course) return res.status(404).json({ success: false, message: 'Course not found' });
+    
+    const { materialId, lessonId } = req.params;
+    let material;
+    
+    if (lessonId && lessonId !== 'null') {
+      const lesson = course.lessons.id(lessonId);
+      if (lesson) material = lesson.materials.id(materialId);
+    } else {
+      material = course.materials.id(materialId);
+    }
+    
+    if (!material) return res.status(404).json({ success: false, message: 'Material not found' });
+    
+    material.downloads = (material.downloads || 0) + 1;
+    await course.save();
+    
+    res.json({ success: true, downloads: material.downloads });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };
