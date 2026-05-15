@@ -2,6 +2,7 @@
   "name": "lms-frontend",
   "version": "1.0.0",
   "private": true,
+  "main": "electron/main.cjs",
   "dependencies": {
     "axios": "^1.6.2",
     "framer-motion": "^12.38.0",
@@ -13,11 +14,25 @@
     "react-router-dom": "^6.21.0",
     "react-scripts": "5.0.1",
     "socket.io-client": "^4.7.2",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "@capacitor/core": "8.3.3",
+    "@capacitor/android": "8.3.3"
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "electron-dev": "concurrently \"npm start\" \"wait-on http://192.168.191.202:3000 && cross-env NODE_ENV=development HOST=192.168.191.202 npx electron .\"",
+    "electron-build": "npm run build && electron-builder",
+    "android-sync": "npm run build && npx cap sync",
+    "android-open": "npx cap open android"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^42.0.1",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.2.0",
+    "@capacitor/cli": "8.3.3"
   },
   "proxy": "http://localhost:5000",
   "browserslist": {

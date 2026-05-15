@@ -1,0 +1,6 @@
+{
+  "appId": "com.lms.faculty",
+  "appName": "EduLMS",
+  "webDir": "build",
+  "bundledWebRuntime": false
+}
