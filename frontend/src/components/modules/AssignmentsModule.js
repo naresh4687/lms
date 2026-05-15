@@ -135,7 +135,7 @@ export default function AssignmentsModule({ year }) {
             <Card key={s._id} style={{padding:'20px 24px', transition: 'all 0.2s'}}>
               <div style={{display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}>
                 <Avatar name={s.student?.name||'Student'} size={42}/>
-                <div style={{flex:1, minWidth: '200px'}}>
+                <div style={{flex:1}}>
                   <div style={{fontWeight:700,color:'var(--dark)', fontSize: '15px'}}>
                     {s.student?.name} <span style={{color:'var(--mid)',fontWeight:500,fontSize:13}}>· {s.student?.rollNo}</span>
                   </div>

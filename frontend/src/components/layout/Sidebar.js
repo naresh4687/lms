@@ -13,11 +13,13 @@ const MENU = [
   { key:'messages',    label:'Messages',    icon:'messages'    },
 ];
 
-export default function Sidebar({ active, onNav, year, onBack, unread = 0 }) {
+export default function Sidebar({ active, onNav, year, onBack, unread = 0, isOpen, onClose }) {
   const { user, logout } = useAuth();
 
   return (
-    <div className="sidebar nexus-sidebar">
+    <div className={`sidebar nexus-sidebar ${isOpen ? 'mobile-open' : ''}`}>
+      <button className="sidebar-close-btn" onClick={onClose}>×</button>
+      
       {/* ── Brand ─────────────────────────────────────────────────────── */}
       <div className="nexus-brand-block">
         <div className="nexus-logo-wrap">

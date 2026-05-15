@@ -280,16 +280,16 @@ export default function CoursesModule({ year }) {
   // Main Courses Grid
   return (
     <motion.div initial={{opacity:0}} animate={{opacity:1}} className="courses-page-wrapper">
-      <div className="page-header" style={{ marginBottom: 32 }}>
+      <div className="page-header" style={{ marginBottom: 32, flexWrap: 'wrap', gap: 16 }}>
         <div>
           <h2 style={{ fontSize: 28, fontWeight: 800 }}>Courses</h2>
           <p style={{ fontSize: 14, color: 'var(--mid)', marginTop: 4 }}>
             Manage curriculum and learning materials for {year}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div className="premium-search-wrapper">
-            <div className="premium-search-icon">
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', width: '100%', justifyContent: 'flex-start', maxWidth: 600 }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
+            <div style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--light)' }}>
               <Icon name="search" size={16}/>
             </div>
             <input 
@@ -297,7 +297,8 @@ export default function CoursesModule({ year }) {
               placeholder="Search courses..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="premium-search-input"
+              className="form-input"
+              style={{ paddingLeft: 40, width: '100%', borderRadius: 12 }}
             />
             {searchQuery && (
               <button className="premium-search-clear" onClick={() => setSearchQuery('')}>

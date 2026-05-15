@@ -1,39 +1,65 @@
-# 🎓 EduLMS – Faculty Module (MERN Stack)
+# 🎓 EduLMS – Faculty & Student Learning Management System
 
-A production-grade, light-themed Faculty LMS built with MongoDB, Express, React, and Node.js.
+EduLMS is a production-grade, full-stack Learning Management System (LMS) designed for academic institutions. It features a robust MERN stack architecture with real-time communication, comprehensive course management, and multi-platform support (Web, Desktop, and Mobile).
 
 ---
 
-## 📁 Project Structure
+## 📑 Documentation Index
 
-```
-lms-faculty/
-├── backend/          ← Node.js + Express + MongoDB API
-└── frontend/         ← React.js SPA
-```
+To ensure a smooth setup and development experience, please refer to the following guides:
+
+- 🛠️ **[Local Setup Requirements](./docs/LOCAL_SETUP.md)** — Prerequisites and OS-specific installation.
+- ⚙️ **[Environment Setup](./docs/ENVIRONMENT_SETUP.md)** — Detailed guide on configuration variables.
+- 🚀 **[Installation & Quick Start](#-quick-start)** — Commands to get the project running.
+- 🗄️ **[Database Guide](./docs/DATABASE_GUIDE.md)** — MongoDB setup and data seeding.
+- ☁️ **[Cloudinary Guide](./docs/CLOUDINARY_GUIDE.md)** — Media storage configuration.
+- 🛠️ **[Development Workflow](./docs/DEVELOPMENT_WORKFLOW.md)** — Architecture, standards, and branching.
+- ❓ **[Troubleshooting Guide](./docs/TROUBLESHOOTING.md)** — Solutions for common issues.
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Backend Setup
+### 1. Project Initialization
+From the root directory, install all dependencies for both frontend and backend:
+```bash
+npm run install:all
+```
 
+### 2. Configure Environment
+- Copy `backend/.env.example` to `backend/.env` and fill in the details.
+- Copy `frontend/.env.example` to `frontend/.env` and fill in the details.
+
+### 3. Seed the Database
 ```bash
 cd backend
-npm install
-cp .env.example .env        # Fill in your MONGO_URI, JWT_SECRET, Cloudinary keys
-npm run seed                # Seed demo data
-npm run dev                 # Start on http://localhost:5000
+npm run seed
 ```
 
-### 2. Frontend Setup
-
+### 4. Run Development Servers
+Start both frontend and backend concurrently from the root:
 ```bash
-cd frontend
-npm install
-cp .env.example .env        # Set REACT_APP_API_URL=http://localhost:5000/api
-npm start                   # Start on http://localhost:3000
+npm run dev
 ```
+- **Frontend**: http://localhost:3000
+- **Backend**: http://localhost:5000
+
+---
+
+## 📦 Tech Stack & Core Features
+
+### Tech Stack
+- **Frontend**: React 18, Tailwind CSS (Custom), Framer Motion, Socket.IO Client.
+- **Backend**: Node.js, Express, MongoDB (Mongoose), Socket.IO, JWT.
+- **Desktop/Mobile**: Electron, Capacitor (Android).
+- **Storage**: Cloudinary for media assets.
+
+### Key Modules
+- **Courses**: Interactive module creation with multi-format file uploads.
+- **Assignments**: Comprehensive task management, file submissions, and grading.
+- **Assessments**: Real-time MCQ tests with timer, passkeys, and auto-grading.
+- **Messages**: Instant peer-to-peer and group chat system.
+- **Academic Tools**: Weekly Timetable, Monthly Calendar, Results, and Semester Reports.
 
 ---
 
@@ -46,80 +72,10 @@ npm start                   # Start on http://localhost:3000
 
 ---
 
-## 🗂️ API Endpoints
+## 🤝 Contributing
 
-| Method | Route                              | Description                  |
-|--------|------------------------------------|------------------------------|
-| POST   | /api/auth/login                    | Login                        |
-| POST   | /api/auth/register                 | Register                     |
-| GET    | /api/auth/me                       | Get current user             |
-| GET    | /api/courses?year=3                | Get all courses              |
-| POST   | /api/courses                       | Create course                |
-| POST   | /api/courses/:id/files             | Upload file to course        |
-| GET    | /api/assignments?year=3            | Get assignments              |
-| POST   | /api/assignments                   | Create assignment            |
-| PUT    | /api/assignments/:id/grade/:sid    | Grade a submission           |
-| POST   | /api/assessments                   | Create MCQ test              |
-| POST   | /api/assessments/:id/verify-passkey| Verify pass key              |
-| POST   | /api/assessments/:id/submit        | Submit MCQ answers           |
-| GET    | /api/timetable?year=3              | Get timetable                |
-| POST   | /api/timetable                     | Create/update timetable      |
-| GET    | /api/results                       | Get all results (faculty)    |
-| GET    | /api/reports?year=3                | Get reports                  |
-| GET    | /api/messages/contacts             | Get chat contacts            |
-| GET    | /api/messages/:userId              | Get conversation             |
-| POST   | /api/messages/:userId              | Send message                 |
+Please follow our **[Development Workflow Guide](./docs/DEVELOPMENT_WORKFLOW.md)** when making changes. Ensure you create a feature branch and follow the established coding conventions.
 
 ---
 
-## 🎨 Design System
-
-| Token      | Value     |
-|------------|-----------|
-| Sky Blue   | #7DD3FC   |
-| Pastel Blue| #E0F2FE   |
-| Lavender   | #EDE9FE   |
-| Mint Green | #DCFCE7   |
-| Background | #F8FAFC   |
-| Dark Text  | #334155   |
-| Accent     | #38BDF8   |
-
----
-
-## 📦 Tech Stack
-
-- **Frontend**: React 18, React Router v6, Axios, Socket.IO Client, React Hot Toast
-- **Backend**: Node.js, Express 4, Mongoose 8, Socket.IO, JWT, Multer, Cloudinary, XLSX
-- **Database**: MongoDB (local or Atlas)
-- **Auth**: JWT Bearer tokens with role-based access (faculty / student / admin)
-- **File Storage**: Cloudinary (swap to AWS S3 by replacing uploadMiddleware.js)
-
----
-
-## 🧩 Modules
-
-1. **Courses** – Create folders, upload PDF/PPTX/DOCX/Videos, manage files
-2. **Assignments** – Full CRUD, file submissions, grading with feedback
-3. **Assessment (MCQ)** – Timer tests, pass key access, auto-evaluation, shuffle
-4. **Timetable** – Weekly grid schedule per year group
-5. **Calendar** – Monthly view with event highlights
-6. **Results** – Assignment + MCQ scores with grade computation
-7. **Reports** – CAT 1, CAT 2, Semester marks management
-8. **Messages** – Real-time faculty↔student chat via Socket.IO
-
----
-
-## ☁️ Deployment
-
-### Backend (Render / Railway)
-1. Set environment variables in your hosting dashboard
-2. Set `NODE_ENV=production`
-3. Push to GitHub → auto-deploy
-
-### Frontend (Vercel / Netlify)
-1. Set `REACT_APP_API_URL` to your deployed backend URL
-2. `npm run build` → deploy `build/` folder
-
----
-
-Built with ❤️ — Clean, light, and production-ready.
+Built with ❤️ for Modern Education.

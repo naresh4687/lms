@@ -10,8 +10,16 @@ export default function TimetableModule({ year }) {
   const [loading, setLoading] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   const days  = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  
+  // Responsive listener
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   
   // Default static colors for known subjects
   const staticColors = {
@@ -119,37 +127,39 @@ export default function TimetableModule({ year }) {
         </div>
       </div>
       
-      <Card style={{padding:20,overflowX:'auto', borderRadius: '16px'}}>
-        {safeSchedule.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px' }}>
-            <div style={{ fontSize: '48px', color: 'var(--mid)', opacity: 0.5, marginBottom: '16px' }}>📅</div>
-            <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--dark)' }}>No Timetable Available</h3>
-            <p style={{ color: 'var(--mid)', fontSize: '14px', marginTop: '8px' }}>Please edit the schedule or upload an Excel sheet to set up the timetable.</p>
-          </div>
-        ) : (
-          <div style={{display:'grid',gridTemplateColumns:`110px repeat(${days.length},1fr)`,gap:6,minWidth:720}}>
-            <div className="tt-cell" style={{fontSize:12,fontWeight:800,color:'var(--mid)', textTransform: 'uppercase', letterSpacing: '0.5px'}}>Time</div>
-            {days.map(d=><div key={d} className="tt-cell" style={{background:'var(--pastel)',color:'var(--dark)',fontSize:13,fontWeight:800,borderRadius:10}}>{d}</div>)}
-            {safeSchedule.map((s, idx) => {
-              const rowTime = s.time || s.Time || `Slot ${idx + 1}`;
-              return (
-              <React.Fragment key={rowTime + idx}>
-                <div className="tt-cell" style={{fontSize:11,color:'var(--mid)',background:'var(--bg)',fontWeight:600, borderRadius:8}}>{rowTime}</div>
-                {days.map(d => {
-                  const sub = s[d] || s[d.toLowerCase()] || '-';
-                  const cl = dynamicColors[sub] || dynamicColors.FREE;
-                  const isFree = sub === '-';
-                  return (
-                    <div key={`${rowTime}-${d}`} className="tt-cell" style={{background: isFree ? 'var(--bg)' : cl.bg, color: isFree ? 'var(--mid)' : cl.c, borderRadius:10, fontSize: isFree ? 11 : 13, fontWeight: 700, transition: 'all 0.2s', border: isFree ? '1px dashed var(--border)' : 'none'}}>
-                      {isFree ? '—' : sub}
-                    </div>
-                  );
-                })}
-              </React.Fragment>
-            )})}
-          </div>
-        )}
-      </Card>
+      <div className="timetable-scroll-wrapper">
+        <Card style={{padding: isMobile ? 12 : 20, borderRadius: '16px', minWidth: isMobile ? 720 : 'auto'}}>
+          {safeSchedule.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px' }}>
+              <div style={{ fontSize: '48px', color: 'var(--mid)', opacity: 0.5, marginBottom: '16px' }}>📅</div>
+              <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--dark)' }}>No Timetable Available</h3>
+              <p style={{ color: 'var(--mid)', fontSize: '14px', marginTop: '8px' }}>Please edit the schedule or upload an Excel sheet to set up the timetable.</p>
+            </div>
+          ) : (
+            <div style={{display:'grid',gridTemplateColumns:`110px repeat(${days.length},1fr)`,gap:6}}>
+              <div className="tt-cell" style={{fontSize:12,fontWeight:800,color:'var(--mid)', textTransform: 'uppercase', letterSpacing: '0.5px'}}>Time</div>
+              {days.map(d=><div key={d} className="tt-cell" style={{background:'var(--pastel)',color:'var(--dark)',fontSize:13,fontWeight:800,borderRadius:10}}>{isMobile ? d.substring(0,3) : d}</div>)}
+              {safeSchedule.map((s, idx) => {
+                const rowTime = s.time || s.Time || `Slot ${idx + 1}`;
+                return (
+                <React.Fragment key={rowTime + idx}>
+                  <div className="tt-cell" style={{fontSize:11,color:'var(--mid)',background:'var(--bg)',fontWeight:600, borderRadius:8}}>{rowTime}</div>
+                  {days.map(d => {
+                    const sub = s[d] || s[d.toLowerCase()] || '-';
+                    const cl = dynamicColors[sub] || dynamicColors.FREE;
+                    const isFree = sub === '-';
+                    return (
+                      <div key={`${rowTime}-${d}`} className="tt-cell" style={{background: isFree ? 'var(--bg)' : cl.bg, color: isFree ? 'var(--mid)' : cl.c, borderRadius:10, fontSize: isFree ? 11 : 13, fontWeight: 700, transition: 'all 0.2s', border: isFree ? '1px dashed var(--border)' : 'none'}}>
+                        {isFree ? '—' : sub}
+                      </div>
+                    );
+                  })}
+                </React.Fragment>
+              )})}
+            </div>
+          )}
+        </Card>
+      </div>
       
       {safeSchedule.length > 0 && (
         <div style={{display:'flex',gap:12,marginTop:20,flexWrap:'wrap'}}>
