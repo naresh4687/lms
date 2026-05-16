@@ -1,5 +1,5 @@
 const Assessment = require('../models/Assessment');
-const { Result } = require('../models/index');
+const { Result, Notification } = require('../models/index');
 const xlsx = require('xlsx');
 const fs = require('fs');
 
@@ -16,6 +16,19 @@ exports.createAssessment = async (req, res) => {
   try {
     req.body.faculty = req.user._id;
     const a = await Assessment.create(req.body);
+
+    // Notify all students of the year
+    const io = req.app.get('io');
+    const notification = await Notification.create({
+      recipient: null,
+      sender: req.user._id,
+      title: 'New Assessment',
+      message: `A new assessment "${a.title}" has been announced.`,
+      type: 'assessment',
+      link: '/assessment'
+    });
+    io.to(`year_${a.year}`).emit('new_notification', notification);
+
     res.status(201).json({ success: true, assessment: a });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };

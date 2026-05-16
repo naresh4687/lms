@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { SocketProvider } from './context/SocketContext';
 import LoginPage   from './components/auth/LoginPage';
 import YearSelect  from './components/auth/YearSelect';
 import Sidebar     from './components/layout/Sidebar';
@@ -94,18 +95,21 @@ function Shell() {
   );
 }
 
+
 export default function App() {
   return (
     <AuthProvider>
-      <Shell />
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          style: { fontFamily:'DM Sans,sans-serif', fontSize:13.5, borderRadius:12, boxShadow:'0 4px 20px rgba(0,0,0,0.12)', maxWidth: '90vw' },
-          success: { iconTheme: { primary:'#4ADE80', secondary:'white' } },
-          error:   { iconTheme: { primary:'#FB7185', secondary:'white' } },
-        }}
-      />
+      <SocketProvider>
+        <Shell />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: { fontFamily:'DM Sans,sans-serif', fontSize:13.5, borderRadius:12, boxShadow:'0 4px 20px rgba(0,0,0,0.12)', maxWidth: '90vw' },
+            success: { iconTheme: { primary:'#4ADE80', secondary:'white' } },
+            error:   { iconTheme: { primary:'#FB7185', secondary:'white' } },
+          }}
+        />
+      </SocketProvider>
     </AuthProvider>
   );
 }

@@ -1,5 +1,5 @@
 const Assignment = require('../models/Assignment');
-const { Result } = require('../models/index');
+const { Result, Notification } = require('../models/index');
 
 exports.getAssignments = async (req, res) => {
   try {
@@ -23,6 +23,19 @@ exports.createAssignment = async (req, res) => {
       };
     }
     const a = await Assignment.create(req.body);
+
+    // Notify all students of the year
+    const io = req.app.get('io');
+    const notification = await Notification.create({
+      recipient: null, // Broadcast to room instead
+      sender: req.user._id,
+      title: 'New Assignment',
+      message: `A new assignment "${a.title}" has been posted.`,
+      type: 'assignment',
+      link: '/assignments'
+    });
+    io.to(`year_${a.year}`).emit('new_notification', notification);
+
     res.status(201).json({ success: true, assignment: a });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };
@@ -64,6 +77,19 @@ exports.gradeSubmission = async (req, res) => {
       { student: req.params.studentId, faculty: req.user._id, course: a.course, assignment: a._id, type: 'assignment', marks, maxMarks: a.maxMarks, percentage: Math.round((marks/a.maxMarks)*100), feedback },
       { upsert: true, new: true }
     );
+
+    // Notify student
+    const io = req.app.get('io');
+    const notification = await Notification.create({
+      recipient: req.params.studentId,
+      sender: req.user._id,
+      title: 'Assignment Graded',
+      message: `Your submission for "${a.title}" has been graded.`,
+      type: 'result',
+      link: '/results'
+    });
+    io.to(`user_${req.params.studentId}`).emit('new_notification', notification);
+
     res.json({ success: true, submission: sub });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };

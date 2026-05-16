@@ -28,17 +28,10 @@ const corsOptions = {
 };
 
 const app = express();
+const initSocket = require('./socket/index');
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: allowedOrigins, methods: ['GET','POST'] }
-});
+const io = initSocket(server, allowedOrigins);
 app.set('io', io);
-
-io.on('connection', socket => {
-  socket.on('join_room', roomId => socket.join(roomId));
-  socket.on('send_message', data => io.to(data.roomId).emit('receive_message', data));
-  socket.on('disconnect', () => {});
-});
 
 app.use(cors(corsOptions));
 app.use(express.json());

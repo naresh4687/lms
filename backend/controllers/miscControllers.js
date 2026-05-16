@@ -1,4 +1,4 @@
-const { Message, Timetable, Result } = require('../models/index');
+const { Message, Timetable, Result, Notification } = require('../models/index');
 const User = require('../models/User');
 
 // ── Messages ────────────────────────────────────────────────────────────────
@@ -28,7 +28,21 @@ exports.sendMessage = async (req, res) => {
     const roomId = [req.user._id.toString(), req.params.userId].sort().join('_');
     const message = await Message.create({ sender:req.user._id, receiver:req.params.userId, roomId, content:req.body.content });
     await message.populate('sender','name role');
-    req.app.get('io').to(roomId).emit('receive_message', message);
+    
+    const io = req.app.get('io');
+    io.to(roomId).emit('receive_message', message);
+
+    // Create and emit notification for message
+    const notification = await Notification.create({
+      recipient: req.params.userId,
+      sender: req.user._id,
+      title: 'New Message',
+      message: `You have a new message from ${req.user.name}`,
+      type: 'message',
+      link: '/messages'
+    });
+    io.to(`user_${req.params.userId}`).emit('new_notification', notification);
+
     res.status(201).json({ success:true, message });
   } catch(e) { res.status(500).json({ success:false, message:e.message }); }
 };
@@ -37,6 +51,24 @@ exports.getUnread = async (req, res) => {
   try {
     const count = await Message.countDocuments({ receiver:req.user._id, isRead:false });
     res.json({ success:true, count });
+  } catch(e) { res.status(500).json({ success:false, message:e.message }); }
+};
+
+// ── Notifications ───────────────────────────────────────────────────────────
+exports.getNotifications = async (req, res) => {
+  try {
+    const notifications = await Notification.find({ recipient: req.user._id })
+      .populate('sender', 'name avatar')
+      .sort('-createdAt')
+      .limit(20);
+    res.json({ success:true, notifications });
+  } catch(e) { res.status(500).json({ success:false, message:e.message }); }
+};
+
+exports.markNotificationRead = async (req, res) => {
+  try {
+    await Notification.findByIdAndUpdate(req.params.id, { isRead: true });
+    res.json({ success:true, message: 'Notification marked as read' });
   } catch(e) { res.status(500).json({ success:false, message:e.message }); }
 };
 

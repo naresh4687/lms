@@ -1,4 +1,5 @@
 const Course = require('../models/Course');
+const { Notification } = require('../models/index');
 const cloudinary = require('../config/cloudinary');
 
 const mapLegacyFiles = (doc) => {
@@ -88,6 +89,19 @@ exports.uploadFile = async (req, res) => {
     
     course.materials.push(newMaterial);
     await course.save();
+
+    // Notify all students of the year
+    const io = req.app.get('io');
+    const notification = await Notification.create({
+      recipient: null,
+      sender: req.user._id,
+      title: 'New Material',
+      message: `New material "${name}" added to ${course.name}.`,
+      type: 'course',
+      link: `/courses/${course._id}`
+    });
+    io.to(`year_${course.year}`).emit('new_notification', notification);
+
     res.status(201).json({ success: true, course: mapLegacyFiles(course) });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };
@@ -207,6 +221,19 @@ exports.uploadLessonFile = async (req, res) => {
     });
     
     await course.save();
+
+    // Notify all students of the year
+    const io = req.app.get('io');
+    const notification = await Notification.create({
+      recipient: null,
+      sender: req.user._id,
+      title: 'New Lesson Material',
+      message: `New file "${name}" added to lesson "${lesson.title}" in ${course.name}.`,
+      type: 'course',
+      link: `/courses/${course._id}`
+    });
+    io.to(`year_${course.year}`).emit('new_notification', notification);
+
     res.status(201).json({ success: true, course: mapLegacyFiles(course) });
   } catch(e) { res.status(500).json({ success: false, message: e.message }); }
 };

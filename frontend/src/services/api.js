@@ -115,12 +115,14 @@ export const reportAPI = {
   uploadMarks: (id, d) => api.post(`/reports/${id}/upload-marks`, d, { headers: { 'Content-Type': 'multipart/form-data' } }),
 };
 
-// Messages
+// Messages & Notifications
 export const messageAPI = {
   getContacts: ()   => api.get('/messages/contacts'),
   getMessages: uid  => api.get(`/messages/${uid}`),
   send:        (uid,d) => api.post(`/messages/${uid}`, d),
   getUnread:   ()   => api.get('/messages/unread'),
+  getNotifications: () => api.get('/messages/notifications'),
+  markNotificationRead: id => api.put(`/messages/notifications/${id}`),
 };
 
 // Users

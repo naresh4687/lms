@@ -4,11 +4,12 @@ import { Card, Avatar, Spinner, EmptyState } from '../layout/UI';
 import { Icon } from '../layout/Icons';
 import { fmtTime } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
-import { io } from 'socket.io-client';
+import { useSocket } from '../../context/SocketContext';
 import toast from 'react-hot-toast';
 
 export default function MessagesModule() {
   const { user }                      = useAuth();
+  const { socket }                    = useSocket();
   const [contacts,  setContacts]      = useState([]);
   const [active,    setActive]        = useState(null);
   const [messages,  setMessages]      = useState([]);
@@ -17,7 +18,8 @@ export default function MessagesModule() {
   const [loadingM,  setLoadingM]      = useState(false);
   const [search,    setSearch]        = useState('');
   const [isMobile,  setIsMobile]      = useState(window.innerWidth <= 768);
-  const socketRef                     = useRef(null);
+  const [isTyping,  setIsTyping]      = useState(false);
+  const typingTimeoutRef              = useRef(null);
   const bottomRef                     = useRef(null);
 
   // Responsive listener
@@ -35,28 +37,57 @@ export default function MessagesModule() {
       .finally(() => setLoadingC(false));
   }, []);
 
-  // Socket setup
+  // Join chat & load messages when active contact changes
   useEffect(() => {
-    const socket = io(process.env.REACT_APP_SOCKET_URL || 'http://localhost:5000');
-    socketRef.current = socket;
-    return () => socket.disconnect();
-  }, []);
+    if (!active || !socket) return;
+    
+    // Join private chat room
+    socket.emit('join_chat', active._id);
+    
+    const handleMessage = msg => {
+      // Only append if it's from the current chat
+      const roomId = [user._id, active._id].sort().join('_');
+      if (msg.roomId === roomId) {
+        setMessages(prev => [...prev, msg]);
+      }
+    };
 
-  // Join room & load messages when active contact changes
-  useEffect(() => {
-    if (!active) return;
-    const roomId = [user._id, active._id].sort().join('_');
-    socketRef.current?.emit('join_room', roomId);
-    socketRef.current?.on('receive_message', msg => {
-      setMessages(prev => [...prev, msg]);
-    });
+    const handleTyping = data => {
+      if (data.userId === active._id) setIsTyping(true);
+    };
+
+    const handleStopTyping = data => {
+      if (data.userId === active._id) setIsTyping(false);
+    };
+
+    socket.on('receive_message', handleMessage);
+    socket.on('user_typing', handleTyping);
+    socket.on('user_stop_typing', handleStopTyping);
+
     setLoadingM(true);
     messageAPI.getMessages(active._id)
       .then(r => setMessages(r.data.messages))
       .catch(() => toast.error('Failed to load messages'))
       .finally(() => setLoadingM(false));
-    return () => socketRef.current?.off('receive_message');
-  }, [active]);
+
+    return () => {
+      socket.off('receive_message', handleMessage);
+      socket.off('user_typing', handleTyping);
+      socket.off('user_stop_typing', handleStopTyping);
+    };
+  }, [active, socket, user._id]);
+
+  const handleInputChange = (e) => {
+    setText(e.target.value);
+    if (!socket || !active) return;
+
+    socket.emit('typing', { receiverId: active._id });
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('stop_typing', { receiverId: active._id });
+    }, 2000);
+  };
 
   // Scroll to bottom
   useEffect(() => {
@@ -128,6 +159,7 @@ export default function MessagesModule() {
               <div>
                 <div style={{ fontWeight:700, color:'var(--dark)', fontSize: isMobile ? 14 : 16 }}>{active.name}</div>
                 <div style={{ fontSize:10, color:'#4ade80' }}>● Online</div>
+                {isTyping && <div style={{ fontSize:10, color:'var(--mid)', fontStyle:'italic' }}>Typing...</div>}
               </div>
             </div>
 
@@ -157,7 +189,7 @@ export default function MessagesModule() {
             {/* Input */}
             <div style={{ padding: isMobile ? '10px 12px' : '12px 16px', borderTop:'1px solid var(--border)', display:'flex', gap:10 }}>
               <input className="form-input" value={text}
-                onChange={e => setText(e.target.value)}
+                onChange={handleInputChange}
                 onKeyDown={e => e.key==='Enter' && !e.shiftKey && send()}
                 placeholder="Type a message…" style={{ flex:1, fontSize: isMobile ? 13 : 14 }}/>
               <button onClick={send}

@@ -31,9 +31,21 @@ const resultSchema = new mongoose.Schema({
   marks:      Number, maxMarks: Number, percentage: Number, grade: String, feedback: String
 }, { timestamps: true });
 
+// ── Notification ───────────────────────────────────────────────────────────────
+const notificationSchema = new mongoose.Schema({
+  recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  sender:    { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  title:     { type: String, required: true },
+  message:   { type: String, required: true },
+  type:      { type: String, enum: ['assignment', 'assessment', 'course', 'result', 'announcement', 'message'], required: true },
+  link:      String,
+  isRead:    { type: Boolean, default: false }
+}, { timestamps: true });
+
 
 module.exports = {
-  Timetable: mongoose.model('Timetable', timetableSchema),
-  Message:   mongoose.model('Message', messageSchema),
-  Result:    mongoose.model('Result', resultSchema)
+  Timetable:    mongoose.model('Timetable', timetableSchema),
+  Message:      mongoose.model('Message', messageSchema),
+  Result:       mongoose.model('Result', resultSchema),
+  Notification: mongoose.model('Notification', notificationSchema)
 };
