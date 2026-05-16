@@ -97,21 +97,21 @@ export default function CalendarModule({ year }) {
         <Btn icon="plus" onClick={() => setIsAddModalOpen(true)}>Add Event</Btn>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 20 }}>
-        <Card style={{ padding: 24, borderRadius: 16 }}>
+      <div className="calendar-grid-layout">
+        <Card className="calendar-main-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <button onClick={handlePrevMonth} style={{ background: 'var(--pastel)', border: 'none', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontWeight: 700, fontSize: 16, color: 'var(--dark)' }}>‹</button>
             <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: 18, color: 'var(--dark)' }}>{MONTHS[month]} {yr}</h3>
             <button onClick={handleNextMonth} style={{ background: 'var(--pastel)', border: 'none', borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontWeight: 700, fontSize: 16, color: 'var(--dark)' }}>›</button>
           </div>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, marginBottom: 8 }}>
+          <div className="calendar-days-header">
             {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => (
               <div key={d} style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: 'var(--mid)', padding: '4px 0' }}>{d}</div>
             ))}
           </div>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+          <div className="calendar-grid">
             {[...Array(firstDay)].map((_, i) => <div key={'empty' + i} />)}
             
             {[...Array(daysInMonth)].map((_, i) => {
@@ -122,16 +122,7 @@ export default function CalendarModule({ year }) {
               return (
                 <div 
                   key={d} 
-                  style={{
-                    background: isToday ? '#F0F9FF' : 'var(--bg)',
-                    border: isToday ? '2px solid var(--accent)' : '1px solid transparent',
-                    borderRadius: 10,
-                    padding: '8px 6px',
-                    minHeight: 80,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4
-                  }}
+                  className={`calendar-day-item ${isToday ? 'today' : ''}`}
                 >
                   <div style={{ fontWeight: isToday ? 800 : 600, fontSize: 13, color: isToday ? 'var(--accent)' : 'var(--dark)', marginBottom: 2 }}>{d}</div>
                   
@@ -166,7 +157,7 @@ export default function CalendarModule({ year }) {
           </div>
         </Card>
         
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="calendar-sidebar">
           <Card style={{ padding: 20, borderRadius: 16 }}>
             <h3 style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: 16, marginBottom: 16, color: 'var(--dark)' }}>Upcoming Events</h3>
             
